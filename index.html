@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimal Tug‘ilgan Kun Hisoblagich</title>
+<style>
+body {
+    margin:0;
+    padding:0;
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: #fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    min-height:100vh;
+    padding-top:20px;
+}
+h1 {
+    font-size:2em;
+    margin-bottom:20px;
+    font-weight: normal;
+}
+.input-row {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin-bottom:20px;
+}
+select, button {
+    font-size:1em;
+    padding:8px;
+    border-radius:5px;
+    border:1px solid #fff;
+    background:#111;
+    color:#fff;
+    outline:none;
+}
+button {
+    cursor:pointer;
+    transition:0.2s;
+}
+button:hover {
+    background:#fff;
+    color:#111;
+}
+.countdown {
+    width:90%;
+    max-width:600px;
+}
+.unit {
+    margin:10px 0;
+}
+.label {
+    font-size:0.9em;
+    margin-bottom:2px;
+    color:#aaa;
+}
+.value {
+    font-size:1.5em;
+    margin-bottom:5px;
+}
+.progress-bar {
+    width:100%;
+    height:10px;
+    background:#333;
+    border-radius:5px;
+    overflow:hidden;
+}
+.progress-fill {
+    height:100%;
+    background:#fff;
+    width:0%;
+    transition:width 0.1s linear;
+}
+</style>
+</head>
+<body>
+
+<h1>Minimal Tug‘ilgan Kun Hisoblagich</h1>
+
+<div class="input-row">
+    <select id="day"></select>
+    <select id="month"></select>
+    <select id="year"></select>
+    <button onclick="startCountdown()">Boshlash</button>
+</div>
+
+<div class="countdown" id="countdownContainer" style="display:none;">
+    <div class="unit"><div class="label">Yil</div><div class="value" id="yearsLeft"></div><div class="progress-bar"><div class="progress-fill" id="yearProgress"></div></div></div>
+    <div class="unit"><div class="label">Oy</div><div class="value" id="monthsLeft"></div><div class="progress-bar"><div class="progress-fill" id="monthProgress"></div></div></div>
+    <div class="unit"><div class="label">Hafta</div><div class="value" id="weeksLeft"></div><div class="progress-bar"><div class="progress-fill" id="weekProgress"></div></div></div>
+    <div class="unit"><div class="label">Kun</div><div class="value" id="daysLeft"></div><div class="progress-bar"><div class="progress-fill" id="dayProgress"></div></div></div>
+    <div class="unit"><div class="label">Soat</div><div class="value" id="hoursLeft"></div><div class="progress-bar"><div class="progress-fill" id="hourProgress"></div></div></div>
+    <div class="unit"><div class="label">Daqiqa</div><div class="value" id="minutesLeft"></div><div class="progress-bar"><div class="progress-fill" id="minuteProgress"></div></div></div>
+    <div class="unit"><div class="label">Sekund</div><div class="value" id="secondsLeft"></div><div class="progress-bar"><div class="progress-fill" id="secondProgress"></div></div></div>
+    <div class="unit"><div class="label">Millisekund</div><div class="value" id="msLeft"></div><div class="progress-bar"><div class="progress-fill" id="msProgress"></div></div></div>
+</div>
+
+<script>
+// Dropdownlarni to'ldirish
+const daySelect=document.getElementById('day');
+const monthSelect=document.getElementById('month');
+const yearSelect=document.getElementById('year');
+
+for(let i=1;i<=31;i++){ let o=document.createElement('option'); o.value=i; o.textContent=i; daySelect.appendChild(o);}
+const months=["Yanvar","Fevral","Mart","Aprel","May","Iyun","Iyul","Avgust","Sentabr","Oktyabr","Noyabr","Dekabr"];
+months.forEach((m,i)=>{ let o=document.createElement('option'); o.value=i; o.textContent=m; monthSelect.appendChild(o);});
+const currentYear=new Date().getFullYear();
+for(let i=currentYear;i>=1900;i--){ let o=document.createElement('option'); o.value=i; o.textContent=i; yearSelect.appendChild(o);}
+
+let interval;
+
+function startCountdown(){
+    const day=parseInt(daySelect.value);
+    const month=parseInt(monthSelect.value);
+    const year=parseInt(yearSelect.value);
+    if(!day || (!month && month!==0) || !year){ alert("Iltimos tug‘ilgan kuningizni to‘liq kiriting!"); return; }
+
+    const birthDate=new Date(year,month,day);
+    document.getElementById('countdownContainer').style.display='block';
+
+    if(interval) clearInterval(interval);
+    interval=setInterval(()=>updateCountdown(birthDate),10); // 10ms
+}
+
+function updateCountdown(birthDate){
+    const now=new Date();
+    let diff=birthDate-now;
+    const totalMs=Math.abs(diff);
+
+    const ms=Math.floor(totalMs%1000);
+    const seconds=Math.floor((totalMs/1000)%60);
+    const minutes=Math.floor((totalMs/(1000*60))%60);
+    const hours=Math.floor((totalMs/(1000*60*60))%24);
+    const days=Math.floor((totalMs/(1000*60*60*24))%7);
+    const weeks=Math.floor((totalMs/(1000*60*60*24*7))%4);
+    const months=Math.floor((totalMs/(1000*60*60*24*30))%12);
+    const years=Math.floor(totalMs/(1000*60*60*24*365));
+
+    // Qoldi
+    document.getElementById('msLeft').textContent=ms;
+    document.getElementById('secondsLeft').textContent=seconds;
+    document.getElementById('minutesLeft').textContent=minutes;
+    document.getElementById('hoursLeft').textContent=hours;
+    document.getElementById('daysLeft').textContent=days;
+    document.getElementById('weeksLeft').textContent=weeks;
+    document.getElementById('monthsLeft').textContent=months;
+    document.getElementById('yearsLeft').textContent=years;
+
+    // Progress
+    document.getElementById('msProgress').style.width=(ms/100)*100+'%';
+    document.getElementById('secondProgress').style.width=(seconds/60)*100+'%';
+    document.getElementById('minuteProgress').style.width=(minutes/60)*100+'%';
+    document.getElementById('hourProgress').style.width=(hours/24)*100+'%';
+    document.getElementById('dayProgress').style.width=(days/7)*100+'%';
+    document.getElementById('weekProgress').style.width=(weeks/4)*100+'%';
+    document.getElementById('monthProgress').style.width=(months/12)*100+'%';
+    document.getElementById('yearProgress').style.width=((totalMs/(1000*60*60*24*365))%1)*100+'%';
+}
+</script>
+
+</body>
+</html>
